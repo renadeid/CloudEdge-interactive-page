@@ -1,0 +1,843 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   CloudEdge design system
+   ------------------------------------------------------------------
+   Light is the primary theme — a cool off-white infrastructure canvas,
+   white elevated surfaces, 1px cool-gray rules, dark navy type:
+
+     canvas #F4F7FB   surface #FFFFFF   line #E3E9F2   ink #0C1A2E
+
+   Dark is the designed counterpart, not an inversion:
+
+     canvas #0F172A   surface #182235   line #273449   ink #F8FAFC
+
+   The accent green is identical in both themes. Because #63D297 is a light
+   mint, anything sitting ON it uses the deep navy, and accent *text* uses a
+   darkened variant in light mode so it clears AA on white — the fill colour
+   itself never changes. Blue is the secondary accent and is used sparingly,
+   for informational state only.
+   ------------------------------------------------------------------ */
+
+@theme {
+  /* Surfaces — light is the base theme */
+  --color-canvas: #f4f7fb;
+  --color-canvas-sunk: #edf1f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #fbfcfe;
+
+  /* Text — dark navy heading, muted slate secondary */
+  --color-ink: #0c1a2e;
+  --color-ink-soft: #56657c;
+  /* Clears 4.5:1 on white, so the small mono meta labels stay readable
+     rather than being decoration. */
+  --color-ink-faint: #65758b;
+
+  /* Lines — refined 1px cool grays */
+  --color-line: #e3e9f2;
+  --color-line-strong: #cbd5e3;
+
+  /* Accent — identical green in both themes. Only accent *text* darkens,
+     because #63D297 on white is far below AA. */
+  --color-accent: #63d297;
+  --color-accent-strong: #4cc084;
+  --color-accent-border: #63d297;
+  --color-accent-tint: #eafaf1;
+  --color-accent-text: #147047;
+  --color-on-accent: #06121d;
+
+  /* Status */
+  --color-ok: #17804d;
+  --color-ok-tint: #eafaf1;
+  --color-warn: #a5620f;
+  --color-warn-tint: #fdf3e5;
+  --color-danger: #b93b31;
+  --color-danger-tint: #fdefee;
+  --color-info: #2563c9;
+  --color-info-tint: #eef3fd;
+
+  /* Dialog scrim — stays dark in both themes */
+  --color-overlay: rgb(12 26 46 / 0.4);
+
+  /* Atmospheric washes behind the page */
+  --glow-a: rgb(99 210 151 / 0.17);
+  --glow-b: rgb(56 122 224 / 0.11);
+  --grid-line: rgb(12 26 46 / 0.045);
+  --noise-opacity: 0.016;
+
+  /* Radius scale — major surfaces vs. controls */
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-dialog: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation — soft, realistic, never heavy */
+  --shadow-hairline: 0 1px 2px rgb(12 26 46 / 0.05);
+  --shadow-panel: 0 1px 2px rgb(12 26 46 / 0.05), 0 10px 26px -12px rgb(12 26 46 / 0.14);
+  --shadow-raised: 0 2px 4px rgb(12 26 46 / 0.06), 0 18px 40px -16px rgb(12 26 46 / 0.2);
+  --shadow-dialog: 0 28px 64px -22px rgb(12 26 46 / 0.28);
+  --shadow-glow: 0 0 0 1px rgb(99 210 151 / 0.42), 0 8px 24px -8px rgb(99 210 151 / 0.32);
+
+  --font-sans:
+    'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale */
+  --text-hero: clamp(2.5rem, 6vw, 4rem);
+  --text-section: clamp(2rem, 4.2vw, 2.5rem);
+  --text-card: 1.375rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+
+  /* Extra breakpoint for the wide-console layouts — 1200px, the point at
+     which a four-across card row still reads inside the wizard column.
+     Declared in rem like the built-in breakpoints so it sorts between `lg`
+     and `xl`; a px value would sort ahead of all of them. */
+  --breakpoint-wide: 75rem;
+
+  /* Motion curves. `emphasized` is the long-tail curve used for surface and
+     elevation changes; `spring` adds a small overshoot for toggles only. */
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+}
+
+/* ------------------------------------------------------------------
+   Dark theme.
+
+   Driven by `data-theme` on <html>, which the bootstrap script in
+   index.html sets before first paint — from the stored preference when
+   there is one, otherwise from the OS. Because that attribute is always
+   present, one selector covers both cases and the dark values live in a
+   single place. Without JS the page stays light.
+   ------------------------------------------------------------------ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-canvas: #0f172a;
+  --color-canvas-sunk: #111827;
+  --color-surface: #182235;
+  --color-surface-raised: #1e2a40;
+
+  --color-ink: #f8fafc;
+  --color-ink-soft: #a8b3c7;
+  --color-ink-faint: #6f7d92;
+
+  --color-line: #273449;
+  --color-line-strong: #35455f;
+
+  --color-accent: #63d297;
+  --color-accent-strong: #7ee0ac;
+  --color-accent-border: #63d297;
+  --color-accent-tint: rgb(99 210 151 / 0.13);
+  /* On dark surfaces the brand green is already legible as text. */
+  --color-accent-text: #63d297;
+  --color-on-accent: #06121d;
+
+  --color-ok: #63d297;
+  --color-ok-tint: rgb(99 210 151 / 0.14);
+  --color-warn: #f5b26b;
+  --color-warn-tint: rgb(245 178 107 / 0.14);
+  --color-danger: #f0796f;
+  --color-danger-tint: rgb(240 121 111 / 0.14);
+  --color-info: #5aa6ff;
+  --color-info-tint: rgb(90 166 255 / 0.14);
+
+  --color-overlay: rgb(4 9 18 / 0.68);
+
+  --glow-a: rgb(99 210 151 / 0.08);
+  --glow-b: rgb(90 166 255 / 0.07);
+  --grid-line: rgb(148 180 220 / 0.05);
+  --noise-opacity: 0.045;
+
+  --shadow-hairline: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.32), 0 12px 30px -12px rgb(0 0 0 / 0.55);
+  --shadow-raised: 0 2px 6px rgb(0 0 0 / 0.36), 0 20px 44px -16px rgb(0 0 0 / 0.68);
+  --shadow-dialog: 0 28px 70px -22px rgb(0 0 0 / 0.78);
+  --shadow-glow: 0 0 0 1px rgb(99 210 151 / 0.3), 0 10px 30px -12px rgb(99 210 151 / 0.3);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    /* Smoothness is set per-scroll in lib/scrollToSection so one place reads
+       the motion preference; declaring it here too would double up. */
+    scroll-padding-top: 88px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Guarantees the page can never scroll sideways.
+       `clip` rather than `hidden` — `hidden` would turn body into a scroll
+       container and break `position: sticky` descendants. */
+    overflow-x: clip;
+    transition:
+      background-color 200ms var(--ease-out-soft),
+      color 200ms var(--ease-out-soft);
+  }
+
+  /* Atmospheric washes plus a very faint infrastructure grid. Fixed, so the
+     whole thing reads as depth behind the page rather than something that
+     scrolls with it. The grid sits underneath the two ambient gradients. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(58rem 40rem at 10% -14%, var(--glow-a), transparent 62%),
+      radial-gradient(50rem 34rem at 94% 2%, var(--glow-b), transparent 60%),
+      radial-gradient(46rem 34rem at 50% 112%, var(--glow-a), transparent 64%),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      auto,
+      68px 68px,
+      68px 68px;
+  }
+
+  /* Very soft film grain. Kept under 5% so it never becomes texture. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--noise-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Data, labels and identifiers are set in mono throughout — the page is
+     about a control plane, so machine values read as machine values.
+     Tabular figures stop live metrics from jittering as digits change. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Headings break on sense rather than on width; body copy avoids orphans. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+    line-height: 1.65;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Slim, theme-aware scrollbars. The transparent border keeps the thumb
+     from touching the track edge, which is what makes it read as premium. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-strong);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    transition: background-color 200ms var(--ease-out-soft);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-ink-faint);
+    background-clip: padding-box;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--color-accent-tint);
+    color: var(--color-accent-text);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Shared horizontal rhythm.
+   Every band on the page — navbar, hero, all sections, footer — uses
+   this one class, so nothing can drift out of alignment.
+   ------------------------------------------------------------------ */
+.ce-container {
+  width: 100%;
+  max-width: 1288px;
+  margin-inline: auto;
+  /* 1288 − 2×44 gives a 1200px content column on desktop. */
+  padding-inline: clamp(20px, 4vw, 44px);
+}
+
+/* ------------------------------------------------------------------
+   Shared vertical rhythm. Interpolated so the page lands near 96px of
+   section padding on desktop, ~64px on tablet and ~48px on mobile —
+   connected enough to read as one story, never a blank band.
+   ------------------------------------------------------------------ */
+.ce-section {
+  padding-block: clamp(48px, 22.8px + 5.36vw, 104px);
+}
+
+/* The Create-VM configurator is a workspace, not a reading band: it carries
+   its own tighter vertical rhythm so the wizard, the summary and the controls
+   stay close to a single viewport. Declared after `.ce-section` so it wins on
+   equal specificity, and applied to that one section only. */
+.ce-section-workspace {
+  padding-block: clamp(36px, 27px + 1.2vw, 48px);
+}
+
+/* Section eyebrow. Set in the body face — mono is reserved for machine
+   values (region ids, IPs, prices, code), not for labels. */
+.ce-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal
+   ------------------------------------------------------------------ */
+.ce-reveal {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 560ms var(--ease-out-soft),
+    transform 560ms var(--ease-out-soft);
+  will-change: opacity, transform;
+}
+
+.ce-reveal[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* ------------------------------------------------------------------
+   Panel content swap — used by the hero console, capability preview,
+   region detail, wizard steps and code panel so every content
+   replacement on the page feels like the same gesture.
+   ------------------------------------------------------------------ */
+@keyframes ce-swap-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ce-swap {
+  animation: ce-swap-in 260ms var(--ease-out-soft) both;
+}
+
+/* ------------------------------------------------------------------
+   Carousel content swap. The same gesture as `ce-swap`, but travelling
+   on X so the panel text moves with the screenshot beside it — the
+   direction class is chosen from which way the selection moved.
+   ------------------------------------------------------------------ */
+@keyframes ce-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(15px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ce-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-15px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ce-slide-from-right {
+  animation: ce-slide-from-right 340ms var(--ease-out-soft) both;
+}
+
+.ce-slide-from-left {
+  animation: ce-slide-from-left 340ms var(--ease-out-soft) both;
+}
+
+/* Slow packet travelling a routed trace (the page signature) */
+@keyframes ce-packet {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.ce-packet {
+  animation: ce-packet var(--packet-duration, 9s) linear infinite;
+  animation-delay: var(--packet-delay, 0s);
+}
+
+/* Calm two-step status pulse — never a flash */
+@keyframes ce-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.ce-pulse {
+  animation: ce-pulse 2.8s var(--ease-out-soft) infinite;
+  animation-delay: var(--pulse-delay, 0s);
+}
+
+/* Indeterminate traffic bar for the network console state */
+@keyframes ce-traffic {
+  0% {
+    transform: scaleX(0.25);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  51% {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0.25);
+    transform-origin: right;
+  }
+}
+
+.ce-traffic {
+  animation: ce-traffic 3.4s var(--ease-out-soft) infinite;
+}
+
+/* ------------------------------------------------------------------
+   Hero infrastructure scene
+   ------------------------------------------------------------------
+   The scene is built from HTML nodes with plain 1px divs as connectors,
+   so it reflows with the grid instead of being scaled as one image. The
+   connectors need exactly one piece of motion: a dot travelling the
+   length of a vertical link.
+   ------------------------------------------------------------------ */
+@keyframes ce-flow-y {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -4px, 0);
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, var(--flow-distance, 100%), 0);
+  }
+}
+
+@keyframes ce-flow-x {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4px, -50%, 0);
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--flow-distance, 100%), -50%, 0);
+  }
+}
+
+.ce-flow-y {
+  animation: ce-flow-y var(--flow-duration, 1.5s) var(--ease-out-soft) infinite;
+  animation-delay: var(--flow-delay, 0s);
+}
+
+.ce-flow-x {
+  animation: ce-flow-x var(--flow-duration, 1.5s) var(--ease-out-soft) infinite;
+  animation-delay: var(--flow-delay, 0s);
+}
+
+/* Activity graph. Each bar carries its own floor and phase, so a row of
+   them reads as a live, uneven signal without a single line of JS. */
+@keyframes ce-bar {
+  0%,
+  100% {
+    transform: scaleY(var(--bar-min, 0.5));
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ce-bar {
+  transform-origin: bottom;
+  animation: ce-bar var(--bar-duration, 2.6s) var(--ease-out-soft) infinite;
+  animation-delay: var(--bar-delay, 0s);
+}
+
+/* One soft ring expanding out of a node the moment it turns healthy. */
+@keyframes ce-halo {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.ce-halo {
+  animation: ce-halo 2.4s var(--ease-out-soft) infinite;
+}
+
+/* ------------------------------------------------------------------
+   Micro-interactions
+   ------------------------------------------------------------------ */
+
+/* Interactive card: a 2px lift and one step up the elevation ladder.
+   Transform and box-shadow only, so it stays on the compositor. */
+.ce-lift {
+  transition:
+    transform 220ms var(--ease-emphasized),
+    box-shadow 220ms var(--ease-emphasized),
+    border-color 200ms var(--ease-out-soft),
+    background-color 200ms var(--ease-out-soft);
+}
+
+@media (hover: hover) {
+  .ce-lift:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+.ce-lift:active {
+  transform: translate3d(0, 0, 0);
+  transition-duration: 90ms;
+}
+
+/* Buttons rise slightly on hover, settle on press */
+@media (hover: hover) {
+  .ce-hover-lift:hover:not(:disabled) {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+/* Buttons settle slightly on press rather than jumping */
+.ce-press {
+  transition:
+    transform 140ms var(--ease-emphasized),
+    background-color 180ms var(--ease-out-soft),
+    border-color 180ms var(--ease-out-soft),
+    color 180ms var(--ease-out-soft),
+    box-shadow 180ms var(--ease-out-soft);
+}
+
+.ce-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* ------------------------------------------------------------------
+   Product showcase surfaces
+   ------------------------------------------------------------------
+   The console captures are dark images sitting on a light page, so light
+   mode needs a deliberate layering — page → white card → soft console
+   frame → dark screenshot — that dark mode does not, because there the
+   capture already belongs to the surface it sits on.
+
+   Rather than a second theme system, the two treatments are expressed as
+   one set of variables driven by the same `data-theme` switch every other
+   token uses. The dark column below is pinned to exactly what the section
+   rendered before this treatment existed, so dark mode is unchanged.
+   ------------------------------------------------------------------ */
+:root {
+  --showcase-glow: rgb(116 204 154 / 0.08);
+
+  --showcase-card-bg: rgb(255 255 255 / 0.92);
+  --showcase-card-border: rgb(15 23 42 / 0.08);
+  --showcase-card-radius: 20px;
+  --showcase-card-shadow:
+    0 18px 50px rgb(15 23 42 / 0.07),
+    0 2px 8px rgb(15 23 42 / 0.04);
+
+  --showcase-frame-bg: #f7f9fc;
+  --showcase-frame-border: rgb(15 23 42 / 0.1);
+  --showcase-toolbar-ink: #94a3b8;
+  --showcase-shot-shadow: 0 12px 28px rgb(15 23 42 / 0.14);
+  /* Inactive previews stay legible — recessed, never disabled. */
+  --showcase-shot-idle: 0.8;
+
+  --showcase-control-bg: rgb(255 255 255 / 0.96);
+  --showcase-control-border: rgb(15 23 42 / 0.1);
+  --showcase-control-ink: #475569;
+  --showcase-control-shadow: 0 6px 18px rgb(15 23 42 / 0.08);
+
+  --showcase-thumb-hover-border: rgb(83 180 125 / 0.45);
+  --showcase-thumb-active-bg: #f4fbf6;
+  --showcase-thumb-active-shadow: 0 8px 22px rgb(83 180 125 / 0.12);
+
+  --showcase-cta-shadow: 0 6px 18px rgb(83 180 125 / 0.18);
+  --showcase-cta-shadow-hover: 0 10px 26px rgb(83 180 125 / 0.26);
+}
+
+:root[data-theme='dark'] {
+  --showcase-glow: transparent;
+
+  --showcase-card-bg: var(--color-surface);
+  --showcase-card-border: var(--color-line);
+  --showcase-card-radius: var(--radius-card);
+  --showcase-card-shadow: var(--shadow-panel);
+
+  --showcase-frame-bg: var(--color-canvas-sunk);
+  --showcase-frame-border: var(--color-line);
+  --showcase-toolbar-ink: var(--color-ink-faint);
+  --showcase-shot-shadow: none;
+  --showcase-shot-idle: 0.6;
+
+  --showcase-control-bg: var(--color-surface);
+  --showcase-control-border: var(--color-line);
+  --showcase-control-ink: var(--color-ink-soft);
+  --showcase-control-shadow: var(--shadow-panel);
+
+  --showcase-thumb-hover-border: var(--color-line-strong);
+  --showcase-thumb-active-bg: var(--color-accent-tint);
+  --showcase-thumb-active-shadow: var(--shadow-glow);
+
+  --showcase-cta-shadow: var(--shadow-panel);
+  --showcase-cta-shadow-hover: var(--shadow-glow);
+}
+
+.ce-showcase-card {
+  background: var(--showcase-card-bg);
+  border-color: var(--showcase-card-border);
+  border-radius: var(--showcase-card-radius);
+  box-shadow: var(--showcase-card-shadow);
+}
+
+.ce-showcase-frame {
+  background: var(--showcase-frame-bg);
+  border-color: var(--showcase-frame-border);
+}
+
+.ce-showcase-shot {
+  box-shadow: var(--showcase-shot-shadow);
+}
+
+.ce-showcase-control {
+  background: var(--showcase-control-bg);
+  border-color: var(--showcase-control-border);
+  color: var(--showcase-control-ink);
+  box-shadow: var(--showcase-control-shadow);
+}
+
+.ce-showcase-thumb-active {
+  background: var(--showcase-thumb-active-bg);
+  box-shadow: var(--showcase-thumb-active-shadow);
+}
+
+.ce-showcase-cta {
+  box-shadow: var(--showcase-cta-shadow);
+}
+
+/* Declared after `.ce-hover-lift` so the showcase's slightly larger lift
+   wins on equal specificity. */
+@media (hover: hover) {
+  .ce-showcase-cta:hover:not(:disabled) {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: var(--showcase-cta-shadow-hover);
+  }
+
+  .ce-showcase-control:hover {
+    transform: scale(1.05);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .ce-showcase-thumb-idle:hover {
+    border-color: var(--showcase-thumb-hover-border);
+  }
+}
+
+/* Sheen along a filling progress bar — reads as work in flight */
+@keyframes ce-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.ce-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.ce-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+  animation: ce-shimmer 1.7s var(--ease-out-soft) infinite;
+}
+
+/* Dialog entrance */
+@keyframes ce-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ce-dialog-in {
+  animation: ce-dialog-in 220ms var(--ease-emphasized) both;
+}
+
+@keyframes ce-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ce-fade-in {
+  animation: ce-fade-in 360ms var(--ease-out-soft) both;
+}
+
+/* Sticky summary — desktop only. Never taller than the viewport, scrolls
+   internally, and won't chain its scroll to the page. */
+@media (min-width: 64rem) {
+  .ce-sticky-panel {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100vh - 7.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Hide scrollbar on horizontal rails while keeping them scrollable */
+.ce-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ce-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion: hold every element at its resting, readable state.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .ce-no-scrollbar {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .ce-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ce-packet,
+  .ce-pulse,
+  .ce-traffic,
+  .ce-flow-x,
+  .ce-flow-y,
+  .ce-halo,
+  .ce-shimmer::after {
+    animation: none !important;
+  }
+
+  /* Activity bars hold at full height rather than freezing part-scaled,
+     so the graph still reads as a graph. */
+  .ce-bar {
+    animation: none !important;
+    transform: scaleY(1);
+  }
+
+  /* Travelling dots and expanding halos have no resting state worth
+     showing — they are removed rather than frozen mid-path. */
+  .ce-flow-x,
+  .ce-flow-y,
+  .ce-halo {
+    display: none;
+  }
+
+  .ce-shimmer::after {
+    display: none;
+  }
+
+  .ce-lift:hover {
+    transform: none;
+  }
+
+  .ce-press:active:not(:disabled) {
+    transform: none;
+  }
+}
